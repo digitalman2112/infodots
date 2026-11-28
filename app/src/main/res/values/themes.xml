@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Window theme only (status bar, background while starting).
+         The screen itself is styled by Compose's MaterialTheme in MainActivity. -->
+    <style name="Theme.InfoDots" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>

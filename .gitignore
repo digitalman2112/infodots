@@ -1,0 +1,28 @@
+# Gradle and build output
+.gradle/
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+
+# Machine-specific SDK path, written by Android Studio
+local.properties
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+
+# Kotlin
+.kotlin/
+
+# DDP viewer output
+tools/frame.png
+frame.png
+__pycache__/
+
+# OS files
+.DS_Store
+Thumbs.db

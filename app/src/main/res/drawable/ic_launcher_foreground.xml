@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher icon foreground: a 4x4 grid of LED dots. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FF3B30" android:pathData="M31.5,36 a4.5,4.5 0 1,0 9.0,0 a4.5,4.5 0 1,0 -9.0,0" />
+    <path android:fillColor="#FF9500" android:pathData="M43.5,36 a4.5,4.5 0 1,0 9.0,0 a4.5,4.5 0 1,0 -9.0,0" />
+    <path android:fillColor="#FFCC00" android:pathData="M55.5,36 a4.5,4.5 0 1,0 9.0,0 a4.5,4.5 0 1,0 -9.0,0" />
+    <path android:fillColor="#34C759" android:pathData="M67.5,36 a4.5,4.5 0 1,0 9.0,0 a4.5,4.5 0 1,0 -9.0,0" />
+    <path android:fillColor="#5AC8FA" android:pathData="M31.5,48 a4.5,4.5 0 1,0 9.0,0 a4.5,4.5 0 1,0 -9.0,0" />
+    <path android:fillColor="#007AFF" android:pathData="M43.5,48 a4.5,4.5 0 1,0 9.0,0 a4.5,4.5 0 1,0 -9.0,0" />
+    <path android:fillColor="#AF52DE" android:pathData="M55.5,48 a4.5,4.5 0 1,0 9.0,0 a4.5,4.5 0 1,0 -9.0,0" />
+    <path android:fillColor="#FF2D55" android:pathData="M67.5,48 a4.5,4.5 0 1,0 9.0,0 a4.5,4.5 0 1,0 -9.0,0" />
+    <path android:fillColor="#FFCC00" android:pathData="M31.5,60 a4.5,4.5 0 1,0 9.0,0 a4.5,4.5 0 1,0 -9.0,0" />
+    <path android:fillColor="#34C759" android:pathData="M43.5,60 a4.5,4.5 0 1,0 9.0,0 a4.5,4.5 0 1,0 -9.0,0" />
+    <path android:fillColor="#5AC8FA" android:pathData="M55.5,60 a4.5,4.5 0 1,0 9.0,0 a4.5,4.5 0 1,0 -9.0,0" />
+    <path android:fillColor="#FF3B30" android:pathData="M67.5,60 a4.5,4.5 0 1,0 9.0,0 a4.5,4.5 0 1,0 -9.0,0" />
+    <path android:fillColor="#007AFF" android:pathData="M31.5,72 a4.5,4.5 0 1,0 9.0,0 a4.5,4.5 0 1,0 -9.0,0" />
+    <path android:fillColor="#AF52DE" android:pathData="M43.5,72 a4.5,4.5 0 1,0 9.0,0 a4.5,4.5 0 1,0 -9.0,0" />
+    <path android:fillColor="#FF9500" android:pathData="M55.5,72 a4.5,4.5 0 1,0 9.0,0 a4.5,4.5 0 1,0 -9.0,0" />
+    <path android:fillColor="#FFFFFF" android:pathData="M67.5,72 a4.5,4.5 0 1,0 9.0,0 a4.5,4.5 0 1,0 -9.0,0" />
+</vector>
