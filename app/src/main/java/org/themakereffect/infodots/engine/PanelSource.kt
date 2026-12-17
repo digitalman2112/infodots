@@ -38,7 +38,9 @@ interface PanelSource {
 /** Priorities, spaced out so future sources can slot in between. */
 object Priority {
     const val IDLE = 0            // reserved: a clock or similar when nothing else is showing
+    const val SAVED_COVERS = 50   // saved cover / slideshow, when live music takes over
     const val NOW_PLAYING = 100
+    const val SAVED_COVERS_OVER_MUSIC = 150 // saved cover / slideshow, when it stays up over music
     const val NOTIFICATION = 200  // reserved: brief interruptions
     const val TEST_PATTERN = 1000
 }

@@ -26,6 +26,7 @@ class InfoDotsService : NotificationListenerService() {
         val source = NowPlayingSource(
             applicationContext,
             ComponentName(this, InfoDotsService::class.java),
+            app.history,
         )
         nowPlaying = source
         app.engine.register(source)

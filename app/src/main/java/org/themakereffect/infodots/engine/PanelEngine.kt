@@ -1,9 +1,12 @@
 package org.themakereffect.infodots.engine
 
+import android.content.Context
 import android.graphics.Bitmap
+import android.net.wifi.WifiManager
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
+import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
 import org.themakereffect.infodots.output.DdpSender
@@ -18,7 +21,7 @@ import org.themakereffect.infodots.settings.Settings
  * - Each source can have one current "offer" (a frame it wants shown).
  * - The engine shows the offer with the highest priority.
  * - WLED drops back to its own preset a few seconds after packets stop, so the
- *   engine resends the current frame every second (the keepalive).
+ *   engine resends the current frame every few hundred ms (the keepalive, see the resend setting).
  * - When no source has an offer, the engine sends nothing, and WLED returns to
  *   its preset by itself. That is the intended "off" behavior.
  *
@@ -27,8 +30,20 @@ import org.themakereffect.infodots.settings.Settings
  * thread; they queue the work onto that thread. Because only one thread ever
  * touches the fields below, no locks are needed.
  */
-class PanelEngine {
+class PanelEngine(context: Context) {
     private val thread = HandlerThread("infodots-panel").apply { start() }
+
+    // With the screen off, Android lets the CPU and Wi-Fi doze, which delays the
+    // resends long enough for WLED to time out and the panel to go dark. These
+    // locks keep both awake, but only while something is actually on the panel.
+    private val wakeLock = context.getSystemService(PowerManager::class.java)
+        .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "InfoDots:panel")
+        .apply { setReferenceCounted(false) }
+
+    @Suppress("DEPRECATION") // still the only Wi-Fi lock that works with the screen off
+    private val wifiLock = context.applicationContext.getSystemService(WifiManager::class.java)
+        .createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "InfoDots:panel")
+        .apply { setReferenceCounted(false) }
 
     /** Sources use this to receive their own callbacks on the engine thread. */
     val handler = Handler(thread.looper)
@@ -47,7 +62,7 @@ class PanelEngine {
     private val keepAliveRunnable = object : Runnable {
         override fun run() {
             sendCurrent()
-            handler.postDelayed(this, KEEPALIVE_MS)
+            handler.postDelayed(this, settings.resendMs.toLong())
         }
     }
 
@@ -112,7 +127,7 @@ class PanelEngine {
         if (Looper.myLooper() == thread.looper) block() else handler.post(block)
     }
 
-    /** Send right now, and restart the one-second timer from this moment. */
+    /** Send right now, and restart the resend timer from this moment. */
     private fun refresh() {
         handler.removeCallbacks(keepAliveRunnable)
         keepAliveRunnable.run()
@@ -126,6 +141,7 @@ class PanelEngine {
         // When switched off, act as if nothing had an offer. Sources keep running,
         // so switching back on shows the current art straight away.
         val winner = if (settings.enabled) offers.maxByOrNull { it.value.priority } else null
+        stayAwake(winner != null)
         if (winner == null) {
             // Nothing to show: send nothing, and WLED times out to its preset.
             lastSentRgb = null
@@ -170,8 +186,20 @@ class PanelEngine {
         }
     }
 
+    private fun stayAwake(awake: Boolean) {
+        if (awake == wakeLock.isHeld) return
+        if (awake) {
+            wakeLock.acquire()
+            wifiLock.acquire()
+            Log.d(TAG, "Holding wake + Wi-Fi locks while the panel shows something")
+        } else {
+            wakeLock.release()
+            wifiLock.release()
+            Log.d(TAG, "Released wake + Wi-Fi locks")
+        }
+    }
+
     companion object {
         const val TAG = "InfoDots"
-        const val KEEPALIVE_MS = 1000L
     }
 }

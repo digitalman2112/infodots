@@ -12,6 +12,7 @@ import org.themakereffect.infodots.engine.PanelEngine
 import org.themakereffect.infodots.engine.PanelSource
 import org.themakereffect.infodots.engine.Priority
 import org.themakereffect.infodots.engine.Status
+import org.themakereffect.infodots.history.ArtHistory
 import org.themakereffect.infodots.render.ArtFrame
 import org.themakereffect.infodots.settings.Settings
 
@@ -29,6 +30,7 @@ import org.themakereffect.infodots.settings.Settings
 class NowPlayingSource(
     private val context: Context,
     private val listenerComponent: ComponentName,
+    private val history: ArtHistory, // every new cover is saved here
 ) : PanelSource {
     override val id = "now-playing"
     override val priority = Priority.NOW_PLAYING
@@ -127,6 +129,13 @@ class NowPlayingSource(
             cover = usable
             coverFingerprint = fp
             update()
+
+            // Save it at panel size for the saved-covers list and the slideshow.
+            history.add(
+                ArtFrame.downscale(usable, minOf(settings.width, settings.height)),
+                title = metadata?.getString(MediaMetadata.METADATA_KEY_TITLE) ?: "",
+                artist = artistOf(metadata),
+            )
         }
 
         override fun onPlaybackStateChanged(state: PlaybackState?) {
@@ -159,6 +168,18 @@ class NowPlayingSource(
         } else {
             engine.clear(id)
         }
+    }
+
+    /**
+     * The track's artist, falling back to the album artist. YouTube's auto-generated
+     * artist channels are named "Artist - Topic"; the " - Topic" part is dropped so
+     * those group with the same artist's other covers.
+     */
+    private fun artistOf(metadata: MediaMetadata?): String {
+        val raw = metadata?.getString(MediaMetadata.METADATA_KEY_ARTIST)?.takeIf { it.isNotBlank() }
+            ?: metadata?.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST)
+            ?: ""
+        return raw.removeSuffix(" - Topic").trim()
     }
 
     // ---- Bitmap helpers ----

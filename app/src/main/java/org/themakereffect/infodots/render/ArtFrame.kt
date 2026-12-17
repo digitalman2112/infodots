@@ -15,8 +15,8 @@ import android.graphics.Paint
  */
 object ArtFrame {
 
-    /** Center-crops to a square, then shrinks to size x size. */
-    private fun downscale(src: Bitmap, size: Int): Bitmap {
+    /** Center-crops to a square, then shrinks to size x size. Also used to save covers at panel size. */
+    fun downscale(src: Bitmap, size: Int): Bitmap {
         // 1. Center-crop to a square (some YT Music tracks have 16:9 video thumbnails).
         val side = minOf(src.width, src.height)
         var b = Bitmap.createBitmap(src, (src.width - side) / 2, (src.height - side) / 2, side, side)

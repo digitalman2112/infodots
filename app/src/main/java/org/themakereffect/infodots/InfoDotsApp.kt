@@ -6,7 +6,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.themakereffect.infodots.engine.PanelEngine
+import org.themakereffect.infodots.history.ArtHistory
 import org.themakereffect.infodots.settings.SettingsStore
+import org.themakereffect.infodots.sources.HistorySource
 import org.themakereffect.infodots.sources.TestPatternSource
 
 /**
@@ -20,14 +22,19 @@ class InfoDotsApp : Application() {
         private set
     lateinit var testPattern: TestPatternSource
         private set
+    lateinit var history: ArtHistory
+        private set
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override fun onCreate() {
         super.onCreate()
         settingsStore = SettingsStore(this)
-        engine = PanelEngine()
+        history = ArtHistory(this)
+        engine = PanelEngine(this)
         testPattern = TestPatternSource().also { engine.register(it) }
+        // Registered here, not by the listener service, so saved covers work without Notification Access.
+        engine.register(HistorySource(history))
 
         // Pass the saved settings to the engine now, and again whenever they change.
         scope.launch {

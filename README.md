@@ -15,7 +15,7 @@ YouTube Music ──media session──▶ InfoDots ──64x64 RGB frame──�
                 (album art)      (crop, shrink, color boost)   (resent every second)
 ```
 
-WLED leaves "real-time mode" a few seconds after packets stop, so the app resends the current picture every second while music plays. When playback stops, the app stops sending and WLED goes back to its normal preset.
+WLED leaves "real-time mode" a few seconds after packets stop, so the app resends the current picture every 500 ms (adjustable) while something is showing. While it is sending, it keeps the phone's CPU and Wi-Fi awake so the resends continue with the screen off. When playback stops, the app stops sending and WLED goes back to its normal preset.
 
 ## WLED setup
 
@@ -60,8 +60,11 @@ adb install -r app\build\outputs\apk\debug\app-debug.apk
 | On/off switch (next to the title) | Off: nothing is sent, and WLED goes back to its own preset after its real-time timeout. |
 | WLED IP address or hostname | Where frames are sent. |
 | Width / Height | Panel size in pixels. The art is always a square as tall as the panel, on the left; the rest is black. |
+| Resend every | How often the current picture is resent (default 500 ms). WLED drops back to its preset if packets stop for longer than its real-time timeout, so keep this well under that. |
 | Color boost / Saturation | LEDs make photos look flat. The boost adds saturation and a little contrast. 1.25 is a good start. |
 | Keep art while paused | Off: pausing hands the panel back to WLED. On: the art stays up. |
+| Saved covers | Every new cover that has an artist is saved at panel size (up to 200, no duplicates). Covers with no artist are not kept. **Now playing only** ignores them; **One cover** shows the one you tap; **Slideshow** cycles through them every N seconds, optionally shuffled, and either all artists or just one. Press and hold a cover to delete it. **Group by artist** lists them A to Z by artist (the slideshow then plays in that order too). |
+| Live music takes over | On: music playing in YouTube Music replaces the saved cover or slideshow, which comes back when the music stops. Off: the saved cover or slideshow stays up. |
 
 ## Troubleshooting
 
@@ -71,7 +74,7 @@ adb install -r app\build\outputs\apk\debug\app-debug.apk
 | Test pattern works, art doesn't | Status section: Notification Access must be *granted*, Listener service *connected*, YouTube Music session *found*. |
 | Picture is scrambled, mirrored or rotated | Panel layout in WLED's 2D settings. The app always sends rows top to bottom, left to right. |
 | Wrong colors on the test bars | Color order in WLED's LED preferences. Bars should be white, yellow, cyan, green, magenta, red, blue, black. |
-| Art flickers back to the WLED preset | Raise WLED's real-time timeout (2500 ms or more). |
+| Art flickers back to the WLED preset | Lower **Resend every** in the app, and/or raise WLED's real-time timeout (2500 ms or more). Set battery optimization for InfoDots to "Unrestricted". |
 
 To watch what the app is doing: `adb logcat -s InfoDots`
 
@@ -96,6 +99,8 @@ All under `app/src/main/java/org/themakereffect/infodots/`:
 | `engine/PanelSource.kt` | The interface every content source implements. |
 | `sources/NowPlayingSource.kt` | Follows the YouTube Music media session and offers its album art. |
 | `sources/TestPatternSource.kt` | The test pattern button. |
+| `sources/HistorySource.kt` | Shows one saved cover, or the slideshow. |
+| `history/ArtHistory.kt` | Saves covers at panel size in the app's private storage. |
 | `render/ArtFrame.kt` | Crop, shrink and color-boost a cover to panel size. |
 | `output/DdpSender.kt` | Splits a frame into DDP packets and sends them. |
 | `InfoDotsService.kt` | The notification listener service Android connects to. |
